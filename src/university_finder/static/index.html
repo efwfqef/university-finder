@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Куда поступать? — Подбор вуза и колледжа по всему миру</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <div class="header-top-row">
+                <div class="logo-box">
+                    <h1 class="logo" data-i18n="logo">🎓 Куда поступать?</h1>
+                    <p class="tagline" data-i18n="tagline">Подбери вуз, колледж и специальность после 9 или 11 класса по всему миру</p>
+                </div>
+                <div class="lang-switcher" data-testid="lang-switcher">
+                    <span class="lang-label" data-i18n="langLabel">Язык:</span>
+                    <button type="button" id="langRu" data-testid="lang-switch-ru" class="lang-btn active" onclick="setLanguage('ru')">🇷🇺 RU</button>
+                    <button type="button" id="langEn" data-testid="lang-switch-en" class="lang-btn" onclick="setLanguage('en')">🇬🇧 EN</button>
+                    <button type="button" id="langKz" data-testid="lang-switch-kz" class="lang-btn" onclick="setLanguage('kz')">🇰🇿 KZ</button>
+                </div>
+            </div>
+            <nav class="nav">
+                <button data-testid="nav-quiz" id="navQuiz" class="nav-btn active" onclick="openQuizNav()" data-i18n="navQuiz">Опрос</button>
+                <button data-testid="nav-explorer" id="navExplorer" class="nav-btn" onclick="openExplorer()" data-i18n="navExplorer">Каталог</button>
+                <button data-testid="nav-compare" id="navCompare" class="nav-btn" onclick="openCompare()"><span data-i18n="navCompare">Сравнение</span> (<span id="shortlistCount">0</span>)</button>
+            </nav>
+            <span data-testid="data-freshness-badge" class="freshness-badge" id="freshnessBadge" style="display:none;"></span>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Quick-start Presets Bar (visible on Landing and Quiz) -->
+        <div id="presetsBar" class="presets-bar">
+            <span class="presets-label" data-i18n="presetsLabel">Быстрый старт / Профили:</span>
+            <div id="presetsList" class="presets-list"></div>
+        </div>
+
+        <!-- Landing -->
+        <section id="landing" class="section active" data-testid="landing-view">
+            <div class="hero">
+                <span class="hero-kicker">Post-9th &amp; Post-11th · Global Admissions</span>
+                <h2 data-i18n="heroTitle">Найди своё идеальное место для учёбы</h2>
+                <p data-i18n="heroDesc">Пройди мини-опрос — и мы подберём тебе подходящие вузы, колледжи и специальности по всему миру с учётом бюджета (учёба, проезд, еда, развлечения, активности), расписания, требований и интересов.</p>
+                <div class="hero-actions">
+                    <button data-testid="start-quiz-btn" class="btn btn-primary btn-large" onclick="startQuiz()" data-i18n="startQuizBtn">Начать опрос</button>
+                    <button type="button" class="btn btn-outline btn-large" onclick="openExplorer()">Открыть каталог</button>
+                </div>
+                <div class="hero-metrics">
+                    <div class="metric-item"><strong>5</strong><span>статей бюджета</span></div>
+                    <div class="metric-item"><strong>2</strong><span>трека: 9 и 11 класс</span></div>
+                    <div class="metric-item"><strong>3</strong><span>языка: RU / EN / KZ</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz (5 steps, single shared nav bar for strict Playwright selectors) -->
+        <section id="quiz" class="section" data-testid="quiz-view">
+            <div class="quiz-progress">
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                <span class="progress-text" id="progressText">Шаг 1 из 5</span>
+            </div>
+
+            <div id="quizValidationMsg" class="validation-banner" style="display:none;"></div>
+
+            <!-- Step 1: Grade Track -->
+            <div class="quiz-step" id="step1" data-testid="quiz-step-1">
+                <h2 data-i18n="step1Title">🎓 После какого класса ты поступаешь?</h2>
+                <p data-i18n="step1Desc">Выбери свой образовательный трек:</p>
+                <div class="track-select">
+                    <button type="button" data-testid="track-post-9th" class="track-btn" data-track="post-9th" aria-pressed="false" onclick="selectTrack('post-9th')" data-i18n="track9th">
+                        После 9 класса (колледж / лицей / программа)
+                    </button>
+                    <button type="button" data-testid="track-post-11th" class="track-btn" data-track="post-11th" aria-pressed="false" onclick="selectTrack('post-11th')" data-i18n="track11th">
+                        После 11 класса (бакалавриат / университет)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Subjects -->
+            <div class="quiz-step" id="step2" data-testid="quiz-step-2">
+                <h2 data-i18n="step2Title">📚 Оцени свои школьные предметы</h2>
+                <p data-i18n="step2Desc">Поставь оценку от 1 до 5: насколько хорошо знаешь предмет и насколько он тебе нравится.</p>
+                <div id="subjectsGrid" class="subjects-grid"></div>
+            </div>
+
+            <!-- Step 3: Activities -->
+            <div class="quiz-step" id="step3" data-testid="quiz-step-3">
+                <h2 data-i18n="step3Title">🏃 Любимые активности</h2>
+                <p data-i18n="step3Desc">Выбери активности, которые тебе интересны вне учёбы:</p>
+                <div id="activitiesGrid" class="activities-grid"></div>
+            </div>
+
+            <!-- Step 4: Budget -->
+            <div class="quiz-step" id="step4" data-testid="quiz-step-4">
+                <h2 data-i18n="step4Title">💰 Бюджет на обучение и жизнь</h2>
+                <p data-i18n="step4Desc">Укажи бюджет на всё (учёба, проезд, питание, развлечения, активности):</p>
+                <div class="budget-input">
+                    <div class="input-group">
+                        <label for="budgetAmount" data-i18n="budgetAmountLabel">Сумма:</label>
+                        <input data-testid="budget-amount-input" type="number" id="budgetAmount" min="0" step="100" value="22000" class="input">
+                    </div>
+                    <div class="input-group">
+                        <label for="budgetPeriod" data-i18n="budgetPeriodLabel">Период:</label>
+                        <select data-testid="budget-period-select" id="budgetPeriod" class="input">
+                            <option value="annual" selected>В год (Annual)</option>
+                            <option value="monthly">В месяц (Monthly)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="budgetCurrency" data-i18n="budgetCurrencyLabel">Валюта:</label>
+                        <select data-testid="budget-currency-select" id="budgetCurrency" class="input"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Country, Language & Lifestyle -->
+            <div class="quiz-step" id="step5" data-testid="quiz-step-5">
+                <h2 data-i18n="step5Title">🌍 Страна, язык и образ жизни</h2>
+                <p data-i18n="step5Desc">Выбери предпочтительные страны (оставь пустым для поиска по всему миру):</p>
+                <div id="countriesGrid" class="countries-grid"></div>
+
+                <h3 data-i18n="step5LangTitle">🗣️ Язык обучения</h3>
+                <p data-i18n="step5LangDesc">Какие языки обучения тебе подходят?</p>
+                <div id="languagesGrid" class="languages-grid"></div>
+
+                <h3 data-i18n="step5StyleTitle">🏙️ Стиль жизни</h3>
+                <p data-i18n="step5StyleDesc">Что для тебя важно в городе и кампусе?</p>
+                <div id="lifestyleGrid" class="lifestyle-grid"></div>
+
+                <div class="checkbox-row">
+                    <label data-testid="strict-country-toggle" class="toggle-label">
+                        <input type="checkbox" id="strictCountry"> <span data-i18n="strictCountryLabel">Строгий фильтр: показывать только выбранные страны</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Single Shared Quiz Navigation Controls -->
+            <div class="btn-row quiz-nav-bar">
+                <button type="button" data-testid="quiz-prev-btn" id="quizPrevBtn" class="btn btn-secondary" onclick="prevStep()" style="display:none;" data-i18n="prevBtn">← Назад</button>
+                <button type="button" data-testid="quiz-next-btn" id="quizNextBtn" class="btn btn-primary" onclick="nextStep()" data-i18n="nextBtn">Далее →</button>
+                <button type="button" data-testid="quiz-submit-btn" id="quizSubmitBtn" class="btn btn-primary btn-large" onclick="submitQuiz()" style="display:none;" data-i18n="submitBtn">🔍 Подобрать варианты</button>
+            </div>
+        </section>
+
+        <!-- Loading -->
+        <section id="loading" class="section" data-testid="loading-view">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Подбираем лучшие вузы, колледжи и специальности...</p>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section id="results" class="section" data-testid="results-view">
+            <div class="results-header">
+                <h2 data-i18n="resultsTitle">🎯 Твои рекомендации</h2>
+                <button type="button" class="btn btn-secondary" onclick="resetQuiz()" data-i18n="resetQuizBtn">← Пройти заново</button>
+            </div>
+
+            <div data-testid="profile-summary" id="profileSummary" class="profile-summary"></div>
+
+            <div class="filter-bar results-filters">
+                <div class="input-group">
+                    <label for="resultsCurrency" data-i18n="resultsCurrencyLabel">Валюта (Currency):</label>
+                    <select data-testid="results-currency-select" id="resultsCurrency" class="input input-sm"></select>
+                </div>
+                <div class="input-group">
+                    <label for="resultsBudgetInput" data-i18n="resultsBudgetLabel">Годовой бюджет (Annual Budget):</label>
+                    <input data-testid="results-budget-input" type="number" id="resultsBudgetInput" min="0" step="500" class="input input-sm">
+                </div>
+                <label class="toggle-label">
+                    <input data-testid="results-within-budget-only" type="checkbox" id="resultsWithinBudgetOnly">
+                    <span data-i18n="resultsWithinBudgetLabel">Только в рамках бюджета (Within budget only)</span>
+                </label>
+            </div>
+
+            <!-- Cost Categories Toggles & Explanations -->
+            <div class="cost-toggles-bar" data-testid="cost-categories-toggles">
+                <span class="cost-toggles-title" data-i18n="costTogglesTitle">💡 Статьи расходов в расчете (убрать или включить):</span>
+                <div class="cost-toggles-list">
+                    <label class="cost-toggle-item" title="Оплата семестров, лабораторий и учебных материалов">
+                        <input type="checkbox" id="toggleCostTuition" checked onchange="toggleCostCategory('tuition_fees')">
+                        <span class="toggle-text">🎓 <span data-i18n="costTuitionLabel">Обучение (Tuition)</span></span>
+                        <span class="info-bubble" title="Оплата академических семестров, лабораторий, учебных материалов и экзаменов">ℹ️</span>
+                    </label>
+                    <label class="cost-toggle-item" title="Студенческий проездной, метро, автобусы до кампуса">
+                        <input type="checkbox" id="toggleCostTravel" checked onchange="toggleCostCategory('travel_commute')">
+                        <span class="toggle-text">🚆 <span data-i18n="costTravelLabel">Проезд (Travel)</span></span>
+                        <span class="info-bubble" title="Городской транспорт, студенческий проездной билет (метро, автобусы, трамваи)">ℹ️</span>
+                    </label>
+                    <label class="cost-toggle-item" title="Питание: столовая, продукты, супермаркет">
+                        <input type="checkbox" id="toggleCostFood" checked onchange="toggleCostCategory('food')">
+                        <span class="toggle-text">🍕 <span data-i18n="costFoodLabel">Питание (Food)</span></span>
+                        <span class="info-bubble" title="Студенческая столовая, покупка базовой продуктовой корзины, перекусы на кампусе">ℹ️</span>
+                    </label>
+                    <label class="cost-toggle-item" title="Развлечения: кино, досуг, кафе с друзьями, город">
+                        <input type="checkbox" id="toggleCostEntertainment" checked onchange="toggleCostCategory('entertainment')">
+                        <span class="toggle-text">🎬 <span data-i18n="costEntertainmentLabel">Развлечения (Entertainment)</span></span>
+                        <span class="info-bubble" title="Кино, встречи с друзьями, кафе, культурные события, выставки и городской досуг">ℹ️</span>
+                    </label>
+                    <label class="cost-toggle-item" title="Спорт, секции, студенческие клубы и мастер-классы">
+                        <input type="checkbox" id="toggleCostActivities" checked onchange="toggleCostCategory('activities')">
+                        <span class="toggle-text">🏅 <span data-i18n="costActivitiesLabel">Активности (Activities)</span></span>
+                        <span class="info-bubble" title="Спортивный абонемент, бассейн, студенческие клубы, хакатоны, секции и поездки">ℹ️</span>
+                    </label>
+                </div>
+            </div>
+
+            <h3 data-i18n="recMajors">🏫 Рекомендованные специальности</h3>
+            <div data-testid="recommended-majors-list" id="majorsList" class="majors-list"></div>
+
+            <h3 data-i18n="recInstitutions">🏛️ Рекомендованные учебные заведения</h3>
+            <div data-testid="recommended-institutions-list" id="institutionsList" class="institutions-list"></div>
+        </section>
+
+        <!-- Explorer / Catalog -->
+        <section id="explore" class="section" data-testid="explorer-view">
+            <div class="results-header">
+                <h2 data-i18n="explorerTitle">🔎 Каталог вузов и колледжей мира</h2>
+                <button type="button" data-testid="explorer-reset-btn" class="btn btn-secondary" onclick="resetExplorerFilters()" data-i18n="resetExplorerBtn">↺ Сбросить (Reset)</button>
+            </div>
+
+            <div class="filter-bar explorer-filters">
+                <div class="input-group">
+                    <label for="explorerSearch" data-i18n="explorerSearchLabel">Поиск (Search):</label>
+                    <input data-testid="explorer-search-input" type="text" id="explorerSearch" class="input input-sm" placeholder="Название, город, специальность...">
+                </div>
+                <div class="input-group">
+                    <label for="explorerTrack" data-i18n="explorerTrackLabel">Трек (Track):</label>
+                    <select data-testid="explorer-track-select" id="explorerTrack" class="input input-sm">
+                        <option value="">Все (All tracks)</option>
+                        <option value="post-9th">После 9 класса (post-9th)</option>
+                        <option value="post-11th">После 11 класса (post-11th)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="explorerCountry" data-i18n="explorerCountryLabel">Страна (Country):</label>
+                    <select data-testid="explorer-country-select" id="explorerCountry" class="input input-sm">
+                        <option value="">Все страны (All)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="explorerCurrency" data-i18n="explorerCurrencyLabel">Валюта (Currency):</label>
+                    <select data-testid="explorer-currency-select" id="explorerCurrency" class="input input-sm"></select>
+                </div>
+                <div class="input-group">
+                    <label for="explorerMaxBudget" data-i18n="explorerMaxBudgetLabel">Макс. бюджет / год:</label>
+                    <input data-testid="explorer-max-budget" type="number" id="explorerMaxBudget" min="0" step="1000" class="input input-sm" placeholder="Любой">
+                </div>
+                <div class="input-group">
+                    <label for="explorerActivity" data-i18n="explorerActivityLabel">Активность (Activity):</label>
+                    <select data-testid="explorer-activity-select" id="explorerActivity" class="input input-sm">
+                        <option value="">Все активности (All)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="explorerCount" class="explorer-count"></div>
+            <div id="explorerList" class="institutions-list"></div>
+        </section>
+
+        <!-- Compare / Shortlist -->
+        <section id="compare" class="section" data-testid="compare-view">
+            <div class="results-header">
+                <h2 data-i18n="compareTitle">⚖️ Сравнение выбранных вариантов</h2>
+                <button type="button" class="btn btn-secondary" onclick="clearShortlist()" data-i18n="clearShortlistBtn">Очистить список</button>
+            </div>
+            <div id="compareContent" class="compare-grid"></div>
+        </section>
+
+        <!-- Institution Detail Modal -->
+        <div data-testid="institution-detail-modal" id="detailModal" class="modal" style="display:none;">
+            <div class="modal-backdrop" onclick="closeDetailModal()"></div>
+            <div class="modal-content">
+                <button type="button" data-testid="detail-close-btn" class="modal-close" onclick="closeDetailModal()">✕</button>
+                <div id="detailModalBody"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>🎓 Куда поступать? — помощник в выборе образования после 9 и 11 класса по всему миру</p>
+        </div>
+    </footer>
+
+    <script src="/app.js"></script>
+</body>
+</html>
